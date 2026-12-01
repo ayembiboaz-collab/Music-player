@@ -1,0 +1,137 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --sd-bg-primary: #eef3fb;
+    --sd-bg-secondary: #e2ebf8;
+    --sd-text-primary: #0b1326;
+    --sd-text-secondary: #43526e;
+    --sd-text-muted: #64748b;
+    --sd-glass-surface: rgba(255, 255, 255, 0.66);
+    --sd-glass-elevated: rgba(255, 255, 255, 0.84);
+    --sd-glass-subtle: rgba(255, 255, 255, 0.48);
+    --sd-glass-border: rgba(255, 255, 255, 0.78);
+    --sd-glass-rim: rgba(15, 23, 42, 0.08);
+    --sd-shadow-ambient: 0 18px 46px -14px rgba(15, 23, 42, 0.12), 0 4px 14px -2px rgba(15, 23, 42, 0.05);
+    --sd-shadow-float: 0 26px 68px -16px rgba(15, 23, 42, 0.18), 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+    --sd-accent: #0ea5e9;
+    --sd-orb-a: rgba(56, 189, 248, 0.28);
+    --sd-orb-b: rgba(129, 140, 248, 0.24);
+    --sd-orb-c: rgba(244, 114, 182, 0.16);
+    color-scheme: light;
+  }
+
+  .dark {
+    --sd-bg-primary: #070b16;
+    --sd-bg-secondary: #0d1428;
+    --sd-text-primary: #f8fafc;
+    --sd-text-secondary: #cbd5e1;
+    --sd-text-muted: #94a3b8;
+    --sd-glass-surface: rgba(17, 25, 45, 0.62);
+    --sd-glass-elevated: rgba(22, 32, 58, 0.84);
+    --sd-glass-subtle: rgba(255, 255, 255, 0.055);
+    --sd-glass-border: rgba(255, 255, 255, 0.13);
+    --sd-glass-rim: rgba(255, 255, 255, 0.08);
+    --sd-shadow-ambient: 0 20px 50px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+    --sd-shadow-float: 0 32px 80px -16px rgba(0, 0, 0, 0.72), inset 0 1px 0 0 rgba(255, 255, 255, 0.16);
+    --sd-orb-a: rgba(14, 165, 233, 0.22);
+    --sd-orb-b: rgba(99, 102, 241, 0.2);
+    --sd-orb-c: rgba(168, 85, 247, 0.15);
+    color-scheme: dark;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100dvh;
+    background-color: var(--sd-bg-primary);
+    color: var(--sd-text-primary);
+    font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Inter',
+      system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: hidden;
+  }
+}
+
+/* Liquid Glass surface primitives */
+.liquid-glass {
+  background: var(--sd-glass-surface);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--sd-glass-border);
+  box-shadow: var(--sd-shadow-ambient);
+}
+
+.liquid-glass-elevated {
+  background: var(--sd-glass-elevated);
+  backdrop-filter: blur(34px) saturate(195%);
+  -webkit-backdrop-filter: blur(34px) saturate(195%);
+  border: 1px solid var(--sd-glass-border);
+  box-shadow: var(--sd-shadow-float);
+}
+
+.liquid-glass-pill {
+  background: var(--sd-glass-subtle);
+  backdrop-filter: blur(18px) saturate(170%);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  border: 1px solid var(--sd-glass-border);
+}
+
+/* Safe area helpers for iPhone Notch / Dynamic Island & Home Indicator */
+.pt-safe {
+  padding-top: max(0.75rem, env(safe-area-inset-top));
+}
+
+.pb-safe {
+  padding-bottom: max(0.85rem, env(safe-area-inset-bottom));
+}
+
+.mb-safe-dock {
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.3);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.5);
+}
+
+/* Respect reduced motion globally when enabled by OS or user setting */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html[data-motion="reduced"] *,
+html[data-motion="reduced"] *::before,
+html[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
