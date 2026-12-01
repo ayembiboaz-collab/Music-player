@@ -6,26 +6,37 @@
 |---|---|---|
 | Type check (strict) | `npm run typecheck` | ✅ passes |
 | Lint (ESLint 10 + typescript-eslint + react-hooks) | `npm run lint` | ✅ passes, 2 documented warnings |
-| Unit + component + integration (Vitest, jsdom) | `npm run test` | ✅ **136 tests / 11 files pass** |
+| Unit + component + integration (Vitest, jsdom) | `npm run test` | ✅ **139 tests / 11 files pass** |
 | Production build | `npm run build` | ✅ passes (`tsc -b && vite build`) |
-| Playwright end-to-end | `npm run test:e2e` | ⚠️ **written, not executed here** — see below |
+| Playwright end-to-end (real Chromium, production build) | `npm run test:e2e` | ✅ **6/6 pass** (see note below) |
 
-### Why the Playwright suite did not run in this environment
+### How the end-to-end suite was run without Playwright's browser download
 
-The sandbox used to build this project can reach the npm registry but **not**
-`cdn.playwright.dev`, so `npx playwright install` cannot download a browser
-binary:
+The build sandbox can reach the npm registry but **not** `cdn.playwright.dev`, so
+`npx playwright install` cannot fetch a browser. Playwright does not need its own
+build — it drives any Chromium over CDP — so the suite was run against a Chromium
+binary obtained from npm (`@sparticuz/chromium`, extracted to `/tmp/chromium`)
+with `playwright.config.ts`'s `PW_EXECUTABLE_PATH` escape hatch:
 
+```bash
+LD_LIBRARY_PATH=/tmp/al2023x/lib \
+PW_EXECUTABLE_PATH=/tmp/chromium \
+  npx playwright test --project=desktop-chromium
+# → 6 passed
 ```
-$ curl -sI https://cdn.playwright.dev/...   # no response (blocked)
-```
 
-`e2e/app.spec.ts` is complete and configured (`playwright.config.ts` runs against
-`vite preview`, i.e. the real production bundle). It is **not** claimed as
-passing. The GitHub Actions workflow runs it (`e2e` job, Chromium) and publishes
-the HTML report; it is advisory (`continue-on-error: true`) until it has been
-validated against a real Pages deployment, at which point remove that flag to make
-it a blocking check.
+The tests run against `vite preview`, i.e. the real production bundle with the
+service worker. On a normal machine or in CI, plain `npx playwright install
+--with-deps chromium` is all that is needed and `PW_EXECUTABLE_PATH` stays unset.
+
+Video recording needs FFmpeg, which Playwright installs alongside its browsers; in
+the sandbox (no FFmpeg) video was disabled while debugging. It is enabled in the
+configuration and in CI.
+
+The GitHub Actions `e2e` job runs the same suite on every push and pull request
+and publishes the HTML report. It is marked `continue-on-error: true` (advisory)
+until it has been observed green against a real Pages deployment, at which point
+that flag can be removed to make it blocking.
 
 ## Coverage by requirement
 
@@ -40,9 +51,11 @@ it a blocking check.
 | Add / edit dialogs | `src/app.test.tsx` (full wizard), `LibraryPage.test.tsx` |
 | Settings (every section) | `src/features/settings/SettingsPage.test.tsx` |
 | Viewer: framing, strict sandbox, blocked fallback, external mode, missing app | `src/features/viewer/ViewerPage.test.tsx` |
+| Viewer: a frame that never renders is explained, hint is dismissible | `e2e/app.spec.ts` (real browser, discard port) |
 | Icons (sanitising, fallbacks, emoji, bytes) | `src/components/WebsiteIcon.test.tsx`, `src/lib/icons.test.ts` |
 | Large library (120 apps) performance | `src/app.test.tsx` |
-| Complete user journey (onboard → add → search → favourite → edit → reload → export → import → delete) | `src/app.test.tsx` |
+| Complete user journey (onboard → add → search → favourite → edit → reload → export → import → delete) | `src/app.test.tsx` (jsdom) and `e2e/app.spec.ts` (Chromium) |
+| Generated tile colours are derived per app and accents agree | `src/lib/library.test.ts`, `src/app.test.tsx` |
 | Responsive layouts / keyboard / palette (real browser) | `e2e/app.spec.ts` |
 
 ## Test environment notes

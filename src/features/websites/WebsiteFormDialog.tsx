@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ChevronLeft, Loader2, Wand2 } from 'lucide-react';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import type { OpenMode, WebsiteEntry } from '@/types';
 import { Modal } from '@/components/ui/Dialog';
@@ -12,8 +12,8 @@ import { Switch } from '@/components/ui/Switch';
 import { useToast } from '@/components/ui/Toast';
 import { useLibraryStore } from '@/store/useLibraryStore';
 import { lookupSiteInfo, resolveFavicon } from '@/lib/siteInfo';
-import { displayDomain, parseWebsiteUrl, suggestName } from '@/lib/url';
-import { gradientFor } from '@/lib/colors';
+import { displayDomain, normalizeUrlString, parseWebsiteUrl, suggestName } from '@/lib/url';
+import { accentForGradient, gradientFor, pickGradient } from '@/lib/colors';
 import { cn } from '@/lib/cn';
 import { IconPicker } from './IconPicker';
 import { EMPTY_FORM, EXAMPLE_SITES, websiteFormSchema, type WebsiteFormValues } from './websiteFormSchema';
@@ -66,6 +66,10 @@ export function WebsiteFormDialog({ open, onOpenChange, entry, initialUrl }: Web
   const toast = useToast();
 
   const [step, setStep] = useState(0);
+  /** True once the user picks a gradient, so a URL lookup never overwrites it. */
+  const gradientTouched = useRef(false);
+  /** True once the user picks an accent, so the generated one is not substituted. */
+  const accentTouched = useRef(false);
   const [looking, setLooking] = useState(false);
   const [refreshingIcon, setRefreshingIcon] = useState(false);
   const [warnings, setWarnings] = useState<string[]>([]);
@@ -132,6 +136,12 @@ export function WebsiteFormDialog({ open, onOpenChange, entry, initialUrl }: Web
         setValue('description', info.description);
       }
       if (info.normalizedUrl) setValue('url', info.normalizedUrl);
+      // Give a brand-new app a colour derived from its address, so a fresh library
+      // is varied instead of twelve identical purple tiles.
+      if (!isEdit && !gradientTouched.current) {
+        const seed = info.normalizedUrl ?? getValues('url');
+        setValue('iconGradient', pickGradient(seed).id);
+      }
       setWarnings(info.warnings);
       setStep(1);
     } finally {
@@ -160,7 +170,14 @@ export function WebsiteFormDialog({ open, onOpenChange, entry, initialUrl }: Web
   const onSubmit = handleSubmit(async (formValues) => {
     setSaving(true);
     try {
-      const gradient = gradientFor(formValues.iconGradient);
+      // Recompute the generated colour from the *normalised* address at save time
+      // so it is exactly what the record will hold (`createWebsiteEntry` normalises
+      // again). A user-chosen gradient or an existing app is never overridden.
+      const gradientId =
+        !isEdit && !gradientTouched.current
+          ? pickGradient(normalizeUrlString(formValues.url) ?? formValues.url).id
+          : formValues.iconGradient;
+      const gradient = gradientFor(gradientId);
       const icon = {
         kind: formValues.iconKind,
         src:
@@ -178,7 +195,12 @@ export function WebsiteFormDialog({ open, onOpenChange, entry, initialUrl }: Web
         name: formValues.name,
         description: formValues.description ?? '',
         icon,
-        accent: formValues.accent,
+        // A new app's accent follows its generated gradient unless the user chose one,
+        // so the tile and its halo are always a deliberate pair.
+        accent:
+          !isEdit && !accentTouched.current
+            ? accentForGradient(gradient.id)
+            : formValues.accent,
         favorite: formValues.favorite,
         collectionIds: formValues.collectionIds,
         launchUrl: formValues.launchUrl?.trim() ? formValues.launchUrl.trim() : undefined,
@@ -359,7 +381,13 @@ export function WebsiteFormDialog({ open, onOpenChange, entry, initialUrl }: Web
               Fetch site icon
             </button>
           </div>
-          <IconPicker values={values} onChange={patch} />
+          <IconPicker
+            values={values}
+            onChange={(next) => {
+              if (next.iconGradient !== undefined) gradientTouched.current = true;
+              patch(next);
+            }}
+          />
         </div>
 
         <Field
@@ -385,7 +413,10 @@ export function WebsiteFormDialog({ open, onOpenChange, entry, initialUrl }: Web
                 type="button"
                 aria-label={accent}
                 aria-pressed={values.accent === accent}
-                onClick={() => patch({ accent })}
+                onClick={() => {
+                  accentTouched.current = true;
+                  patch({ accent });
+                }}
                 className={cn(
                   'size-8 rounded-full transition-all',
                   values.accent === accent

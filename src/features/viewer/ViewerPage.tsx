@@ -11,6 +11,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Star,
+  X,
 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -40,6 +41,15 @@ import { displayDomain, launchHref } from '@/lib/url';
  */
 const LOAD_TIMEOUT_MS = 9000;
 
+/**
+ * A `load` that completes almost instantly did not fetch a real document — a
+ * refused connection, an X-Frame-Options rejection and an empty response all
+ * finish in a few milliseconds. We cannot read the framed document (it is opaque
+ * either way), so this is a *hint*, never a verdict: it raises a dismissible
+ * "blank page?" bar while leaving the site on screen.
+ */
+const FAST_LOAD_MS = 500;
+
 export function ViewerPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -54,13 +64,21 @@ export function ViewerPage() {
 
   const [frameKey, setFrameKey] = useState(0);
   const [state, setState] = useState<'loading' | 'framed' | 'blocked'>('loading');
+  const [blankHint, setBlankHint] = useState(false);
+  const loadStartedAt = useRef(0);
+  const hintTimer = useRef<number | null>(null);
   const [fullscreen, setFullscreen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLIFrameElement>(null);
   const timer = useRef<number | null>(null);
   const recorded = useRef<string | null>(null);
 
   const target = entry ? launchHref(entry) : '';
+  // Only an *explicit* per-app choice switches the viewer to the external screen.
+  // The learned "blocked → open in a tab" rule is applied when launching from the
+  // library, never here: persisting a blocked outcome must not yank the screen the
+  // user is currently looking at over to a different one.
   const externalMode = entry?.preferences.openMode === 'external';
   const keepAwake = Boolean(entry?.preferences.keepAwake);
   useWakeLock(keepAwake && !externalMode);
@@ -74,10 +92,19 @@ export function ViewerPage() {
 
   const startLoading = useCallback(() => {
     setState('loading');
+    setBlankHint(false);
+    loadStartedAt.current = performance.now();
     setFrameKey((key) => key + 1);
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState('blocked'), LOAD_TIMEOUT_MS);
   }, []);
+
+  useEffect(
+    () => () => {
+      if (hintTimer.current) window.clearTimeout(hintTimer.current);
+    },
+    [],
+  );
 
   const entryId = entry?.id;
   const embeddable = Boolean(entryId) && !externalMode;
@@ -87,6 +114,7 @@ export function ViewerPage() {
     // entry object, and we must not reload the frame when that happens. The
     // timeout is armed here (not via setState) so the first paint is stable.
     if (!entryId || !embeddable) return;
+    loadStartedAt.current = performance.now();
     if (timer.current) window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setState('blocked'), LOAD_TIMEOUT_MS);
     return () => {
@@ -94,9 +122,38 @@ export function ViewerPage() {
     };
   }, [entryId, embeddable]);
 
+  /**
+   * A `load` event does not mean the site rendered. When a server refuses framing
+   * (X-Frame-Options / CSP `frame-ancestors`) or the request fails, browsers still
+   * fire `load` on an empty `about:blank` document, which looks like a blank white
+   * screen. A real cross-origin document is opaque (`contentDocument === null`), so
+   * an *accessible, empty about:blank* is the one signal we can read without
+   * touching the framed page.
+   */
+  const isBlankFrame = (): boolean => {
+    try {
+      const doc = frameRef.current?.contentDocument;
+      if (!doc) return false;
+      return doc.URL === 'about:blank' && (doc.body?.childElementCount ?? 0) === 0;
+    } catch {
+      // Any security error means a real cross-origin document is in the frame.
+      return false;
+    }
+  };
+
   const handleLoad = () => {
     if (timer.current) window.clearTimeout(timer.current);
+    if (isBlankFrame()) {
+      setState('blocked');
+      return;
+    }
     setState('framed');
+    if (performance.now() - loadStartedAt.current < FAST_LOAD_MS) {
+      setBlankHint(true);
+      if (hintTimer.current) window.clearTimeout(hintTimer.current);
+      // Collapse to the usual hint after a few seconds so it never nags.
+      hintTimer.current = window.setTimeout(() => setBlankHint(false), 12_000);
+    }
   };
 
   const persistOutcome = (outcome: EmbedOutcome) => {
@@ -286,11 +343,13 @@ export function ViewerPage() {
                 toast.success('Always opens in a browser tab from now on');
               }}
               onEdit={() => setEditOpen(true)}
+              offline={typeof navigator !== 'undefined' && navigator.onLine === false}
             />
           ) : (
             <>
               <iframe
                 key={frameKey}
+                ref={frameRef}
                 src={target}
                 title={entry.name}
                 onLoad={handleLoad}
@@ -332,16 +391,33 @@ export function ViewerPage() {
         {/* Always-available escape hatch. Never leave the user stranded. */}
         {!externalMode && (
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
-            <div className="pointer-events-auto glass-strong flex items-center gap-2 rounded-full px-3 py-1.5 text-[11.5px] text-ink-muted">
-              <span className="hidden sm:inline">Site not loading?</span>
+            <div className="pointer-events-auto glass-strong flex items-center gap-3 rounded-full px-3 py-1.5 text-[11.5px] text-ink-muted">
+              <span>
+                {blankHint ? 'Blank page?' : 'Site not loading?'}
+                <span className="hidden sm:inline">
+                  {blankHint
+                    ? ' Some sites refuse to be embedded.'
+                    : ' We can open it in a real tab instead.'}
+                </span>
+              </span>
               <button
                 type="button"
                 onClick={openExternally}
-                className="inline-flex items-center gap-1 font-medium text-accent hover:underline"
+                className="inline-flex shrink-0 items-center gap-1 font-medium text-accent hover:underline"
               >
                 Open in browser
                 <ExternalLink className="size-3" />
               </button>
+              {blankHint && (
+                <button
+                  type="button"
+                  onClick={() => setBlankHint(false)}
+                  aria-label="Dismiss hint"
+                  className="-mr-1 grid size-5 shrink-0 place-items-center rounded-full text-ink-muted hover:bg-surface-soft hover:text-ink"
+                >
+                  <X className="size-3" />
+                </button>
+              )}
             </div>
           </div>
         )}
@@ -413,6 +489,7 @@ function BlockedEmbed({
   onRetry,
   onSetExternal,
   onEdit,
+  offline = false,
 }: {
   name: string;
   domain: string;
@@ -420,6 +497,7 @@ function BlockedEmbed({
   onRetry: () => void;
   onSetExternal: () => void;
   onEdit: () => void;
+  offline?: boolean;
 }) {
   return (
     <div className="flex h-full flex-col items-center justify-center gap-4 overflow-y-auto bg-[var(--canvas)] px-6 py-10 text-center">
@@ -433,6 +511,11 @@ function BlockedEmbed({
           <span className="font-medium text-ink-soft">frame-ancestors</span>) or it needs a full browser
           session. This is a browser rule SiteDeck cannot and should not bypass.
         </p>
+        {offline && (
+          <p className="mt-2 text-[12.5px] leading-relaxed text-ink-soft">
+            You appear to be offline right now, so nothing can load — your library still works.
+          </p>
+        )}
         <p className="mt-2 text-[12px] leading-relaxed text-ink-muted">
           Opening it in its own tab works normally — your library stays exactly where you left it.
         </p>

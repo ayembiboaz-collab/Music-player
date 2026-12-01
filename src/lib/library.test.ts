@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Collection, WebsiteEntry } from '@/types';
+import { accentForGradient } from '@/lib/colors';
 import {
   countByCollection,
   createWebsiteEntry,
@@ -252,6 +253,36 @@ describe('duplicates and launch mode', () => {
     expect(
       resolveOpenMode({ ...base, preferences: { ...base.preferences, openMode: 'embedded' } }, 'external'),
     ).toBe('embedded');
+  });
+});
+
+describe('generated appearance', () => {
+  it('derives the tile gradient from the address, so tiles are not all identical', () => {
+    const gradients = new Set(
+      [
+        'https://open.spotify.com',
+        'https://music.youtube.com',
+        'https://news.ycombinator.com',
+        'https://github.com',
+        'https://linear.app',
+        'https://readwise.io',
+      ].map((url) => createWebsiteEntry({ url }, { now: NOW }).icon.background),
+    );
+    expect(gradients.size).toBeGreaterThan(3);
+  });
+
+  it('keeps the accent in the same colour family as the generated icon', () => {
+    const entry = createWebsiteEntry({ url: 'https://example.com' }, { now: NOW });
+    expect(entry.accent).toBe(accentForGradient(entry.icon.background));
+  });
+
+  it('respects an explicit accent and icon', () => {
+    const entry = createWebsiteEntry(
+      { url: 'https://example.com', accent: 'rose', icon: { kind: 'emoji', emoji: '🎧', background: 'amber', foreground: '#231503' } },
+      { now: NOW },
+    );
+    expect(entry.accent).toBe('rose');
+    expect(entry.icon.kind).toBe('emoji');
   });
 });
 

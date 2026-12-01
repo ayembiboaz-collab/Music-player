@@ -17,7 +17,7 @@ allows. `✅ Fully implemented` means it works in SiteDeck today;
 | Multiple entries for one site | ✅ | Different name/icon/launch URL/preferences. |
 | Independent login sessions per entry | ✗ | Requires separate native data stores. Duplicates share the browser cookie jar — stated in the UI. |
 | Embedded website viewer | ◐ | Works when the site permits framing. |
-| Handling `X-Frame-Options` / CSP `frame-ancestors` | ✅ (handled, not bypassed) | Watchdog + explainer + one-tap external open; outcome remembered per app. SiteDeck never attempts to bypass security headers. |
+| Handling `X-Frame-Options` / CSP `frame-ancestors` | ✅ (handled, not bypassed) | 9 s watchdog, blank-document check, "blank page?" hint when a load finishes instantly, one-tap external open; outcome remembered per app. SiteDeck never attempts to bypass security headers. |
 | In-frame back / forward | ✗ | A cross-origin frame's history is unreadable. The viewer offers back-to-library and reload instead of fake controls. |
 | Reload the embedded site | ✅ | Remounts the frame. |
 | Open in a new tab | ✅ | `window.open` with `noopener,noreferrer`. |

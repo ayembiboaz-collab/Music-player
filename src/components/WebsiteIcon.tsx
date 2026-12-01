@@ -13,6 +13,8 @@ export interface WebsiteIconProps {
   className?: string;
   /** Marks the image as high priority (above-the-fold icons). */
   eager?: boolean;
+  /** Per-app accent used to tint the tile's drop shadow. */
+  glow?: string;
 }
 
 const SHAPE_CLASS: Record<IconShape, string> = {
@@ -33,6 +35,7 @@ export function WebsiteIcon({
   shape = 'squircle',
   className,
   eager = false,
+  glow,
 }: WebsiteIconProps) {
   const resolved = resolveIcon(icon, name);
   // Remember *which* source failed rather than a boolean, so a different icon
@@ -53,8 +56,7 @@ export function WebsiteIcon({
         height: size,
         background: gradientCss(resolved.background),
         color: resolved.foreground,
-        boxShadow:
-          'inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 6px 16px -10px rgb(10 12 24 / 0.55)',
+        boxShadow: `inset 0 1px 0 rgb(255 255 255 / 0.35), inset 0 -1px 0 rgb(0 0 0 / 0.12), 0 8px 18px -10px ${glow ?? 'rgb(10 12 24 / 0.55)'}`,
       }}
       aria-hidden="true"
     >

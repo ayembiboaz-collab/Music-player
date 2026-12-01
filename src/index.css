@@ -68,7 +68,7 @@
 
   --ink: #14161f;
   --ink-soft: #4c5163;
-  --ink-muted: #767c8e;
+  --ink-muted: #6c7284; /* >= 4.9:1 on the lightest glass surface */
 
   --glass-hi: rgb(255 255 255 / 0.55);
   --glass-blur: 26px;

@@ -57,6 +57,34 @@ export const ACCENTS: AccentOption[] = [
   { id: 'graphite', label: 'Graphite', swatch: '#4a4f63' },
 ];
 
+/** Solid hex for a per-app accent (used for glows and dots). */
+export function accentHex(id: string): string {
+  return (ACCENTS.find((a) => a.id === id) ?? ACCENTS[0]!).swatch;
+}
+
+/**
+ * Pick the accent that belongs with an icon gradient, so a generated app tile and
+ * its halo are never a clashing pair. The user can still override the accent.
+ */
+const GRADIENT_ACCENT: Record<string, AccentName> = {
+  iris: 'iris',
+  azure: 'azure',
+  sky: 'azure',
+  teal: 'mint',
+  mint: 'mint',
+  amber: 'amber',
+  sunset: 'rose',
+  coral: 'rose',
+  violet: 'iris',
+  plum: 'iris',
+  slate: 'graphite',
+  ink: 'graphite',
+};
+
+export function accentForGradient(gradientId: string): AccentName {
+  return GRADIENT_ACCENT[gradientId] ?? 'iris';
+}
+
 /** A small, tasteful emoji palette for the icon picker. */
 export const ICON_EMOJIS = [
   '🎧', '🎵', '📺', '🎬', '💬', '📮', '📊', '📝',

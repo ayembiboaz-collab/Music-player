@@ -5,6 +5,7 @@ import { ContextMenuArea, Menu, type MenuItemSpec } from '@/components/ui/Menu';
 import { IconButton } from '@/components/ui/Button';
 import { displayDomain } from '@/lib/url';
 import { formatRelativeTime } from '@/lib/format';
+import { accentHex } from '@/lib/colors';
 import { cn } from '@/lib/cn';
 
 export interface CardActions {
@@ -100,6 +101,7 @@ export function WebsiteCard({
             name={entry.name}
             size={large ? 62 : 44}
             shape={shape}
+            glow={accentHex(entry.accent)}
             className="transition-transform duration-300 ease-[var(--ease-spring)] group-hover:scale-[1.04]"
           />
           <span className="w-full">
@@ -147,7 +149,13 @@ export function WebsiteRow({ entry, shape, compact, ...actions }: WebsiteRowProp
           className="flex min-w-0 flex-1 items-center gap-3 rounded-xl text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60"
           aria-label={`Open ${entry.name}`}
         >
-          <WebsiteIcon icon={entry.icon} name={entry.name} size={compact ? 32 : 40} shape={shape} />
+          <WebsiteIcon
+            icon={entry.icon}
+            name={entry.name}
+            size={compact ? 32 : 40}
+            shape={shape}
+            glow={accentHex(entry.accent)}
+          />
           <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
               <span className="truncate text-[13.5px] font-medium text-ink">{entry.name}</span>

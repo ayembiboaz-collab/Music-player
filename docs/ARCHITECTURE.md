@@ -71,9 +71,14 @@ media control, and `frame-ancestors` may block it entirely. The viewer therefore
 
 1. frames the site with an explicit `sandbox` list (no `allow-top-navigation`),
 2. starts a 9 s watchdog; if the frame never fires `load`, shows an explainer,
-3. always exposes "open in browser" as an escape hatch,
-4. records the outcome per app (`framed` / `blocked`) and uses it the next time,
-5. offers a real, documented privacy trade-off: "strict sandbox" drops
+3. reads the one signal that is readable — an accessible, empty `about:blank`
+   document — and treats that as a refusal,
+4. because a rejection can also arrive as an instant `load` on an opaque frame
+   (unreadable by design), raises a dismissible "blank page?" bar whenever a load
+   completes in under 500 ms, instead of pretending to detect it,
+5. always exposes "open in browser", with or without the bar,
+6. records the outcome per app (`framed` / `blocked`) and uses it next launch,
+7. offers a real, documented privacy trade-off: "strict sandbox" drops
    `allow-same-origin`, which blocks cookies inside the frame and breaks sign-in.
 
 ### PWA lifecycle under our control

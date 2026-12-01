@@ -23,7 +23,14 @@ export const websiteFormSchema = z.object({
     .trim()
     .min(1, 'Give this app a name.')
     .max(80, 'Keep the name under 80 characters.'),
-  launchUrl: z.string().optional(),
+  launchUrl: z
+    .string()
+    .optional()
+    // Optional, but if present it must be a safe http(s) address — otherwise the
+    // user thinks they saved a deep link that was actually dropped.
+    .refine((value) => !value || !value.trim() || parseWebsiteUrl(value).ok, {
+      message: 'Enter a full http or https address, or leave this empty.',
+    }),
   description: z.string().max(400, 'Descriptions are limited to 400 characters.').optional(),
   accent: z.string().min(1),
   favorite: z.boolean(),

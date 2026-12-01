@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from '@testing-library/react';
 import App from '@/App';
 import { ToastProvider } from '@/components/ui/Toast';
+import { accentForGradient, pickGradient } from '@/lib/colors';
 import { useLibraryStore } from '@/store/useLibraryStore';
 import { buildBundle } from '@/storage/repository';
 import { parseBundle, serializeBundle } from '@/storage/backup';
@@ -105,6 +106,10 @@ describe('SiteDeck — complete user journey', () => {
     expect(stored[0]!.name).toBe('Spotify Personal');
     expect(stored[0]!.url).toBe('https://open.spotify.com');
     expect(stored[0]!.favorite).toBe(true);
+    // A brand-new app gets a colour derived from its address, so a fresh library
+    // is varied — and its accent always agrees with the tile gradient.
+    expect(stored[0]!.icon.background).toBe(pickGradient(stored[0]!.url).id);
+    expect(stored[0]!.accent).toBe(accentForGradient(stored[0]!.icon.background));
 
     // ---- 3. Find it in the library and search ----------------------------
     const grid = await screen.findByRole('region', { name: 'Apps' });

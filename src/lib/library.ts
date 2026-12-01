@@ -8,6 +8,7 @@ import type {
 } from '@/types';
 import { createId } from './id';
 import { displayDomain, launchHref, normalizeUrlString, suggestName } from './url';
+import { accentForGradient } from './colors';
 import { suggestIcon } from './icons';
 
 /**
@@ -59,7 +60,7 @@ export function createWebsiteEntry(input: CreateEntryInput, context: CreateEntry
     ...(launchUrl ? { launchUrl } : {}),
     description: input.description?.slice(0, 400) ?? '',
     icon: input.icon ?? suggestIcon(normalized, name),
-    accent: input.accent ?? 'iris',
+    accent: input.accent ?? accentForGradient((input.icon ?? suggestIcon(normalized, name)).background),
     favorite: input.favorite ?? false,
     collectionIds: Array.from(new Set(input.collectionIds ?? [])),
     order: context.order ?? 0,

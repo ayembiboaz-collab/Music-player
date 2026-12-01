@@ -8,8 +8,9 @@ import { defineConfig, devices } from '@playwright/test';
  * base path when BASE_PATH is set).
  *
  * Browser binaries are downloaded with `npx playwright install --with-deps`
- * (see docs/TESTING.md). They cannot be downloaded in network-restricted
- * sandboxes, which is why CI runs these and the local suite does not.
+ * (see docs/TESTING.md). Where that download is blocked, point
+ * `PW_EXECUTABLE_PATH` at any Chromium build instead — Playwright drives it over
+ * CDP, so the suite still runs against real rendering.
  */
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 
@@ -24,6 +25,9 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   use: {
     baseURL: `http://127.0.0.1:${PORT}`,
+    launchOptions: process.env.PW_EXECUTABLE_PATH
+      ? { executablePath: process.env.PW_EXECUTABLE_PATH, args: ['--no-sandbox'] }
+      : undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',

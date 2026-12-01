@@ -77,6 +77,10 @@ test('onboarding, add, customise, search, favourite, edit, delete', async ({ pag
   const editDialog = page.getByRole('dialog');
   await editDialog.getByLabel(/app name/i).fill('Renamed Example');
   await editDialog.getByRole('button', { name: /save changes/i }).click();
+  // The dialog only closes once the IndexedDB write has committed, so waiting for
+  // it to disappear is what proves the change is durable — asserting on the grid
+  // alone would race the write.
+  await expect(editDialog).toBeHidden();
   await expect(page.getByText('Renamed Example').first()).toBeVisible();
 
   // Persistence across a reload
@@ -101,8 +105,34 @@ test('viewer frames a site and explains blocked embeds', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Apps' })).toBeVisible();
 });
 
+test('a frame that never renders is explained, never left blank', async ({ page }) => {
+  await completeOnboarding(page);
+  // 127.0.0.1:9 is the discard port, so the request always fails and the frame
+  // stays blank — indistinguishable from a frame-blocked site to the wrapper.
+  await addWebsite(page, 'http://127.0.0.1:9', 'Nowhere');
+
+  await page.getByRole('button', { name: /open nowhere/i }).first().click();
+  await expect(page.locator('iframe')).toBeVisible();
+  // A load that finishes instantly means no document was fetched: the viewer must
+  // say so and offer a real way out rather than showing an unexplained white box.
+  await expect(page.getByText(/blank page\?/i)).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: /open in browser/i })).toBeVisible();
+  // The hint is dismissible, and the permanent escape hatch stays put.
+  await page.getByRole('button', { name: /dismiss hint/i }).click();
+  await expect(page.getByText(/blank page\?/i)).toBeHidden();
+  await expect(page.getByText(/site not loading\?/i)).toBeVisible();
+
+  await page.getByRole('button', { name: /back to library/i }).click();
+  await expect(page.getByRole('region', { name: 'Apps' })).toBeVisible();
+});
+
 test('settings persist and every section renders', async ({ page }) => {
   await completeOnboarding(page);
+  // Onboarding ends by opening the add dialog, which makes the rest of the page
+  // aria-hidden (correct modal behaviour). Dismiss it before using the sidebar.
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
   await page.getByRole('link', { name: 'Settings' }).first().click();
 
   await page.getByRole('button', { name: 'Appearance' }).click();

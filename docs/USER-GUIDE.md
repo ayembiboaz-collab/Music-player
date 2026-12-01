@@ -30,8 +30,10 @@ in to the other; that limitation is stated in the app rather than hidden.
 - **Embedded viewer** — SiteDeck frames the site with its own toolbar: back to the
   library, reload, open in a new tab, fullscreen (where supported) and a menu with
   per-app options.
-- **Blocked sites** — some sites refuse to be framed. SiteDeck detects this, explains
-  it, offers "Open in browser" and can remember to always open that app externally.
+- **Blank or blocked sites** — some sites refuse to be framed, and an offline network
+  looks the same. SiteDeck shows a "blank page?" hint with an "Open in browser" button
+  (dismissible), explains the frame-ancestors rule when the frame never loads at all,
+  and can remember to always open that app externally.
 - **Always external** — set per app if you prefer a real browser tab.
 
 ## Organising
