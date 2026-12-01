@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="116" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1E3A8A"/>
+      <stop offset="52%" stop-color="#0F172A"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <linearGradient id="glassBack" x1="34" y1="24" x2="104" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#818CF8" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="glassFront" x1="20" y1="32" x2="94" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="55%" stop-color="#E0F2FE" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#BAE6FD" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="30" fill="url(#bg)"/>
+  <circle cx="34" cy="30" r="28" fill="#38BDF8" fill-opacity="0.26"/>
+  <circle cx="96" cy="96" r="30" fill="#A855F7" fill-opacity="0.26"/>
+  <rect x="38" y="26" width="60" height="48" rx="14" fill="url(#glassBack)" stroke="#BAE6FD" stroke-opacity="0.45" stroke-width="1.5"/>
+  <rect x="24" y="42" width="66" height="54" rx="16" fill="url(#glassFront)" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="2"/>
+  <circle cx="36" cy="53" r="2.6" fill="#FFFFFF" fill-opacity="0.9"/>
+  <circle cx="44.5" cy="53" r="2.6" fill="#FFFFFF" fill-opacity="0.65"/>
+  <rect x="46" y="61" width="22" height="22" rx="7" fill="#FFFFFF" fill-opacity="0.92"/>
+  <path d="M54 75L60 69M60 69H55M60 69V74" stroke="#0F172A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
