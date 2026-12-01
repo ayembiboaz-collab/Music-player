@@ -2,9 +2,9 @@
 #
 # Required gate for deployment: install → typecheck → lint → unit/integration
 # tests → production build. End-to-end Playwright tests run in a parallel job and
-# are advisory by design (see docs/TESTING.md): browser binaries are large and the
-# suite must be validated against a real Pages build at least once before it is
-# promoted to a blocking check.
+# are advisory for now (see docs/TESTING.md): the suite is green locally and in CI,
+# but it should be observed green against a real Pages deployment (sub-path base)
+# once before it is promoted to a blocking check.
 name: CI and Deploy
 
 on:

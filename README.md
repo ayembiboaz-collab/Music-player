@@ -13,6 +13,14 @@ No account, no server, no tracking — and it installs to your iPhone Home Scree
 
 ---
 
+![SiteDeck library on desktop](docs/screenshots/library-desktop.jpg)
+
+| iPhone (dark) | Add a website | Settings (dark) |
+|---|---|---|
+| ![iPhone library](docs/screenshots/library-iphone-dark.jpg) | ![Add website dialog](docs/screenshots/add-website.jpg) | ![Settings](docs/screenshots/settings-dark.jpg) |
+
+---
+
 ## What it does
 
 - **Add any website** by URL. SiteDeck validates it, normalises it, finds the icon
@@ -90,9 +98,10 @@ Full instructions and desktop/Android equivalents: [`docs/USER-GUIDE.md`](docs/U
 
 ## Testing
 
-`npm run test` runs 136 tests across unit, validation, storage, component and
-full-journey integration suites. Playwright specs cover the same journey in a real
-browser and are executed by CI.
+`npm run test` runs 139 tests across unit, validation, storage, component and
+full-journey integration suites. Six Playwright specs additionally drive the real
+production build in Chromium — install browsers once with
+`npx playwright install --with-deps chromium`, then `npm run test:e2e`.
 
 Current status, coverage by requirement, and the reason the Playwright suite cannot
 run in the network-restricted build sandbox are documented in

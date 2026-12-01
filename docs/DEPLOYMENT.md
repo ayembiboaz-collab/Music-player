@@ -14,7 +14,8 @@
 8. uploads `dist` as a Pages artefact
 9. deploys with `actions/deploy-pages`
 
-A separate **advisory** Playwright job runs in parallel (see `TESTING.md`).
+A separate Playwright job runs in parallel (advisory — see `TESTING.md`); it has
+already been green in CI and publishes an HTML report artefact.
 Pull requests run the same verification without deploying
 (`.github/workflows/pr-check.yml`).
 

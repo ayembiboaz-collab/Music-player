@@ -33,10 +33,12 @@ Video recording needs FFmpeg, which Playwright installs alongside its browsers; 
 the sandbox (no FFmpeg) video was disabled while debugging. It is enabled in the
 configuration and in CI.
 
-The GitHub Actions `e2e` job runs the same suite on every push and pull request
-and publishes the HTML report. It is marked `continue-on-error: true` (advisory)
-until it has been observed green against a real Pages deployment, at which point
-that flag can be removed to make it blocking.
+The GitHub Actions `e2e` job runs the same suite on every push and pull request and
+publishes the HTML report. It has been observed **green in CI** (job
+`Playwright (advisory)`, run 46668040609) as well as locally. It remains
+`continue-on-error: true` until it has also been green against a real GitHub Pages
+deployment — a Pages base path is the one environment still unverified — at which
+point that flag can be removed to make it blocking.
 
 ## Coverage by requirement
 
