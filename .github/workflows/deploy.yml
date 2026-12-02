@@ -68,6 +68,11 @@ jobs:
     steps:
       - name: Configure Pages
         uses: actions/configure-pages@v5
+        with:
+          # This repository has no GitHub Pages site yet. Let the workflow
+          # create it so the deploy below can succeed without anyone having
+          # to turn Pages on by hand in the repository settings.
+          enablement: true
 
       - name: Deploy to GitHub Pages
         id: deployment
