@@ -44,6 +44,7 @@ import {
   createDefaultCollections,
   createStarterEntryFromPreset,
   generateScaleBenchmarkEntries,
+  isUntouchedRetiredStarter,
   type StarterPreset,
 } from '../utils/seedGenerator';
 import { parseAndValidateBackupJson } from '../utils/validation';
@@ -93,12 +94,41 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     (async () => {
       try {
         const data = await loadAllWorkspaceData();
+
+        // Earlier versions pre-filled the library with general-purpose starter
+        // apps (Wikipedia, ChatGPT, MDN, Gmail, Reddit, ...). This workspace is
+        // music-only, so drop any of those that are still exactly as shipped.
+        const retired = data.websites.filter(isUntouchedRetiredStarter);
+        let websites = data.websites;
+        let collections = data.collections;
+
+        if (retired.length > 0) {
+          const retiredIds = new Set(retired.map((w) => w.id));
+          await deleteManyWebsitesFromDB([...retiredIds]);
+          websites = websites.filter((w) => !retiredIds.has(w.id));
+
+          // The "Deep Work" default collection only ever held those apps.
+          const deepWork = collections.find((c) => c.id === 'col-focus');
+          if (deepWork && !websites.some((w) => w.collectionIds.includes(deepWork.id))) {
+            await deleteCollectionFromDB(deepWork.id);
+            collections = collections.filter((c) => c.id !== deepWork.id);
+          }
+        }
+
         if (!mounted) return;
-        setWebsites(data.websites);
-        setCollections(data.collections);
+        setWebsites(websites);
+        setCollections(collections);
         setActivity(data.activity);
         setSettings(data.settings);
         setHasLocalSnapshot(data.hasLocalSnapshot);
+
+        if (retired.length > 0) {
+          pushToast({
+            title: 'Music-only library',
+            description: `Removed ${retired.map((w) => w.name).join(', ')}.`,
+            variant: 'default',
+          });
+        }
       } catch {
         if (!mounted) return;
         pushToast({
@@ -285,7 +315,7 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
         title: 'Welcome to SiteDeck',
         description:
           selectedPresets.length > 0
-            ? `Added ${selectedPresets.length} starter web apps to your personal library.`
+            ? `Added ${selectedPresets.length} music ${selectedPresets.length === 1 ? 'app' : 'apps'} to your library.`
             : 'Your clean local-first workspace is ready.',
         variant: 'success',
       });

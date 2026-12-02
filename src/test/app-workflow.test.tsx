@@ -32,7 +32,7 @@ describe('SiteDeck Complete End-to-End Component & Persistence Workflow', () => 
     await user.click(screen.getByRole('button', { name: /Dark Glass/i }));
     await user.click(screen.getByRole('button', { name: /Continue/i }));
 
-    expect(await screen.findByText('Start Clean or Add Optional Examples')).toBeInTheDocument();
+    expect(await screen.findByText('Pick Your Music Apps')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /Start Empty/i }));
 
     // Empty library state appears with custom workspace heading

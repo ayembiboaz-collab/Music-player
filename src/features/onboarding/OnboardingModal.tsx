@@ -282,14 +282,14 @@ export const OnboardingModal: React.FC = () => {
               <div>
                 <Dialog.Title className="text-xl font-bold tracking-tight text-slate-900 dark:text-white flex items-center gap-2">
                   <Sparkles className="w-5 h-5 text-accent" />
-                  Start Clean or Add Optional Examples
+                  Pick Your Music Apps
                 </Dialog.Title>
                 <p
                   id="onboarding-description"
                   className="mt-1.5 text-sm text-slate-600 dark:text-slate-300"
                 >
-                  Select any web apps below to pre-populate your library, or start with a blank
-                  workspace and paste any URL of your own.
+                  Choose the music services you want, or start with a blank library and paste any
+                  URL of your own.
                 </p>
               </div>
 

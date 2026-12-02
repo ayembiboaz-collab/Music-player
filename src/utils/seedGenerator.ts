@@ -11,15 +11,10 @@ export interface StarterPreset {
 
 /**
  * Optional quick-pick examples shown in Onboarding and Step 1 of Add Website.
- * Users can add ANY arbitrary URL; these are purely optional 1-tap conveniences.
+ * This workspace is music-only, so the starters are music services.
+ * Users can still add ANY arbitrary URL; these are purely optional 1-tap conveniences.
  */
 export const OPTIONAL_STARTER_EXAMPLES: StarterPreset[] = [
-  {
-    name: 'Wikipedia',
-    url: 'https://en.wikipedia.org',
-    category: 'Reading & Reference',
-    description: 'Encyclopedia reference — supports direct embedded app viewing.',
-  },
   {
     name: 'Spotify',
     url: 'https://open.spotify.com',
@@ -33,10 +28,24 @@ export const OPTIONAL_STARTER_EXAMPLES: StarterPreset[] = [
     description: 'Videos, channels, and creator subscriptions.',
   },
   {
-    name: 'YouTube Music',
-    url: 'https://music.youtube.com',
+    name: 'SoundCloud',
+    url: 'https://soundcloud.com',
     category: 'Media & Music',
-    description: 'Dedicated music player, radio mixes, and albums.',
+    description: 'Independent artists, mixes, and underground releases.',
+  },
+];
+
+/**
+ * General-purpose starters that earlier versions pre-filled the library with.
+ * They are no longer offered, and any that are still sitting untouched in an
+ * existing library are removed on startup (see `isUntouchedRetiredStarter`).
+ */
+export const RETIRED_STARTER_EXAMPLES: StarterPreset[] = [
+  {
+    name: 'Wikipedia',
+    url: 'https://en.wikipedia.org',
+    category: 'Reading & Reference',
+    description: 'Encyclopedia reference — supports direct embedded app viewing.',
   },
   {
     name: 'ChatGPT',
@@ -75,6 +84,24 @@ export const OPTIONAL_STARTER_EXAMPLES: StarterPreset[] = [
     description: 'Infinite whiteboard — great inside Embedded App View.',
   },
 ];
+
+/**
+ * True only for a library entry that is still byte-for-byte the retired starter
+ * it was created from (same name, URL and description, no personal notes).
+ * Anything the user renamed, re-described, or annotated is left alone.
+ */
+export function isUntouchedRetiredStarter(entry: WebsiteEntry): boolean {
+  return RETIRED_STARTER_EXAMPLES.some((preset) => {
+    const meta = discoverWebsiteMetadata(preset.url, false);
+    return (
+      meta !== null &&
+      entry.url === meta.normalizedUrl &&
+      entry.name === preset.name &&
+      entry.description === preset.description &&
+      entry.notes.trim() === ''
+    );
+  });
+}
 
 export function createStarterEntryFromPreset(
   preset: StarterPreset,
@@ -115,21 +142,11 @@ export function createDefaultCollections(): Collection[] {
   return [
     {
       id: 'col-media',
-      name: 'Media Lounge',
-      description: 'Streaming, audio, and video destinations.',
+      name: 'Music',
+      description: 'Spotify, YouTube, SoundCloud, and anywhere else you listen.',
       icon: 'Headphones',
       color: '#10B981',
       sortOrder: 0,
-      createdAt: now,
-      updatedAt: now,
-    },
-    {
-      id: 'col-focus',
-      name: 'Deep Work',
-      description: 'Daily productivity, docs, and AI assistants.',
-      icon: 'Briefcase',
-      color: '#0EA5E9',
-      sortOrder: 1,
       createdAt: now,
       updatedAt: now,
     },

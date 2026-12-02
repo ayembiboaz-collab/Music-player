@@ -141,6 +141,12 @@ const KNOWN_FRAME_RESTRICTED_DOMAINS: Array<{
       'Tip: Open Spotify in Popup App Window (desktop) or Direct Launch (iPhone). Playlist "/embed/..." URLs do support embedded previews.',
   },
   {
+    match: (host) => host === 'soundcloud.com' || host.endsWith('.soundcloud.com'),
+    reason: 'SoundCloud only allows its own widget player (w.soundcloud.com) to be framed.',
+    embedHint:
+      'Tip: Open SoundCloud in Popup App Window or Direct Launch. The site itself cannot be shown inside the app.',
+  },
+  {
     match: (host) =>
       host === 'netflix.com' ||
       host.endsWith('.netflix.com') ||
