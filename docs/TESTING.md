@@ -29,9 +29,9 @@ The tests run against `vite preview`, i.e. the real production bundle with the
 service worker. On a normal machine or in CI, plain `npx playwright install
 --with-deps chromium` is all that is needed and `PW_EXECUTABLE_PATH` stays unset.
 
-Video recording needs FFmpeg, which Playwright installs alongside its browsers; in
-the sandbox (no FFmpeg) video was disabled while debugging. It is enabled in the
-configuration and in CI.
+Video recording needs FFmpeg, which Playwright installs alongside its browsers. In a
+sandbox that has a browser but no FFmpeg, set `E2E_VIDEO=off`; it is enabled by
+default and in CI.
 
 The GitHub Actions `e2e` job runs the same suite on every push and pull request and
 publishes the HTML report. It has been observed **green in CI** (job

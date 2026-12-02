@@ -30,7 +30,9 @@ export default defineConfig({
       : undefined,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    // Video needs Playwright's FFmpeg build. Set E2E_VIDEO=off where FFmpeg is
+    // unavailable (e.g. a sandbox whose only browser came from npm).
+    video: process.env.E2E_VIDEO === 'off' ? 'off' : 'retain-on-failure',
   },
   projects: [
     {
