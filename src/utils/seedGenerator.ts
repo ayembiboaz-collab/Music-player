@@ -48,6 +48,12 @@ export const RETIRED_STARTER_EXAMPLES: StarterPreset[] = [
     description: 'Encyclopedia reference — supports direct embedded app viewing.',
   },
   {
+    name: 'YouTube Music',
+    url: 'https://music.youtube.com',
+    category: 'Media & Music',
+    description: 'Dedicated music player, radio mixes, and albums.',
+  },
+  {
     name: 'ChatGPT',
     url: 'https://chatgpt.com',
     category: 'AI & Research',

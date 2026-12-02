@@ -45,8 +45,10 @@ import {
   createStarterEntryFromPreset,
   generateScaleBenchmarkEntries,
   isUntouchedRetiredStarter,
+  OPTIONAL_STARTER_EXAMPLES,
   type StarterPreset,
 } from '../utils/seedGenerator';
+import { discoverWebsiteMetadata } from '../utils/metadata';
 import { parseAndValidateBackupJson } from '../utils/validation';
 
 export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -115,11 +117,36 @@ export const WorkspaceProvider: React.FC<{ children: React.ReactNode }> = ({ chi
           }
         }
 
+        // First run: put the music services on screen. The flag makes this happen
+        // once, so a service the user later removes stays removed.
+        let settings = data.settings;
+        if (!settings.starterServicesSeeded) {
+          const existingUrls = new Set(websites.map((w) => w.url));
+          const missing = OPTIONAL_STARTER_EXAMPLES.filter((preset) => {
+            const meta = discoverWebsiteMetadata(preset.url, false);
+            return meta !== null && !existingUrls.has(meta.normalizedUrl);
+          }).map((preset, idx) =>
+            createStarterEntryFromPreset(
+              preset,
+              websites.length + idx,
+              data.settings.probeOriginFavicons,
+            ),
+          );
+
+          if (missing.length > 0) {
+            await putManyWebsitesToDB(missing);
+            websites = [...websites, ...missing];
+          }
+
+          settings = { ...settings, starterServicesSeeded: true, onboardingCompleted: true };
+          await saveSettingsToDB(settings);
+        }
+
         if (!mounted) return;
         setWebsites(websites);
         setCollections(collections);
         setActivity(data.activity);
-        setSettings(data.settings);
+        setSettings(settings);
         setHasLocalSnapshot(data.hasLocalSnapshot);
 
         if (retired.length > 0) {
