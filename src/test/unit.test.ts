@@ -7,7 +7,13 @@ import {
 import { deriveHumanSiteTitle, deriveMonogram, discoverWebsiteMetadata } from '../utils/metadata';
 import { filterAndSortWebsites, groupWebsitesByCategory } from '../utils/libraryQuery';
 import { parseAndValidateBackupJson } from '../utils/validation';
-import { generateScaleBenchmarkEntries } from '../utils/seedGenerator';
+import {
+  createStarterEntryFromPreset,
+  generateScaleBenchmarkEntries,
+  isUntouchedRetiredStarter,
+  OPTIONAL_STARTER_EXAMPLES,
+  RETIRED_STARTER_EXAMPLES,
+} from '../utils/seedGenerator';
 import {
   applyBackupImportToDB,
   buildBackupPayload,
@@ -269,5 +275,42 @@ describe('IndexedDB Persistence, CRUD, Collections, Import/Export & 100+ Scale',
     );
     expect(grouped.length).toBeGreaterThanOrEqual(6);
     expect(elapsedMs).toBeLessThan(200);
+  });
+});
+
+describe('Music-only starter library', () => {
+  it('offers only music services as starter examples', () => {
+    expect(OPTIONAL_STARTER_EXAMPLES.map((p) => p.name)).toEqual([
+      'Spotify',
+      'YouTube',
+      'SoundCloud',
+    ]);
+    expect(OPTIONAL_STARTER_EXAMPLES.every((p) => p.category === 'Media & Music')).toBe(true);
+  });
+
+  it('removes only retired starters that the user never touched', () => {
+    const wikipedia = RETIRED_STARTER_EXAMPLES.find((p) => p.name === 'Wikipedia');
+    expect(wikipedia).toBeDefined();
+
+    const untouched = createStarterEntryFromPreset(wikipedia!, 0, false);
+    expect(isUntouchedRetiredStarter(untouched)).toBe(true);
+
+    // Anything the user personalised stays in their library.
+    expect(isUntouchedRetiredStarter({ ...untouched, name: 'My Wiki' })).toBe(false);
+    expect(isUntouchedRetiredStarter({ ...untouched, description: 'Research notes' })).toBe(false);
+    expect(isUntouchedRetiredStarter({ ...untouched, notes: 'keep this' })).toBe(false);
+  });
+
+  it('never removes a music starter', () => {
+    for (const preset of OPTIONAL_STARTER_EXAMPLES) {
+      expect(isUntouchedRetiredStarter(createStarterEntryFromPreset(preset, 0, false))).toBe(false);
+    }
+  });
+
+  it('treats SoundCloud as a site that cannot be shown inside the app', () => {
+    expect(assessFrameCompatibility('https://soundcloud.com/artist/track').likelyBlocked).toBe(true);
+    expect(discoverWebsiteMetadata('https://soundcloud.com', false)?.suggestedName).toBe(
+      'SoundCloud',
+    );
   });
 });

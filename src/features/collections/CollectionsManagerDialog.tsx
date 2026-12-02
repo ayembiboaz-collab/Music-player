@@ -116,7 +116,7 @@ export const CollectionsManagerDialog: React.FC = () => {
                   maxLength={50}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Media Lounge, AI Studio, Work"
+                  placeholder="e.g. Music, Podcasts, Radio"
                   className="w-full h-10 px-3.5 rounded-xl bg-white/85 dark:bg-slate-900/75 border border-slate-200/80 dark:border-white/15 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-accent/50"
                 />
               </div>

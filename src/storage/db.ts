@@ -20,6 +20,7 @@ export const DEFAULT_APP_SETTINGS: AppSettings = {
   showWelcomeBanner: true,
   onboardingCompleted: false,
   showInstallBanner: true,
+  starterServicesSeeded: false,
 
   // Appearance
   theme: 'system',

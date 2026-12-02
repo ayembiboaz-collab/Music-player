@@ -87,6 +87,13 @@ const DOMAIN_RECOGNITION_HINTS: Record<string, DomainHint> = {
     bg: 'linear-gradient(135deg, #DC2626 0%, #B91C1C 100%)',
     description: 'Videos, channels, subscriptions, and creators.',
   },
+  'soundcloud.com': {
+    title: 'SoundCloud',
+    category: 'Media & Music',
+    accent: '#F97316',
+    bg: 'linear-gradient(135deg, #EA580C 0%, #C2410C 100%)',
+    description: 'Independent artists, mixes, and underground releases.',
+  },
   'netflix.com': {
     title: 'Netflix',
     category: 'Media & Music',

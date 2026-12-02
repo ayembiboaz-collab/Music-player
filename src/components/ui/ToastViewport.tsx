@@ -14,7 +14,7 @@ export const ToastViewport: React.FC<ToastViewportProps> = ({ toasts, onDismiss 
     <div
       aria-live="polite"
       aria-label="Notifications"
-      className="fixed right-4 bottom-24 md:bottom-6 z-[70] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
+      className="fixed right-4 bottom-6 z-[70] flex flex-col gap-2.5 w-[calc(100vw-2rem)] max-w-sm pointer-events-none"
     >
       <AnimatePresence initial={false}>
         {toasts.map((toast) => {

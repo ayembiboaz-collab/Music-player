@@ -482,7 +482,7 @@ export const DashboardView: React.FC = () => {
       {websites.length === 0 ? (
         <EmptyState
           title="Your Personal Web-App Library Is Empty"
-          description="Add any website—Spotify, YouTube, Gmail, ChatGPT, Notion, internal dashboards, or custom tools—and give each its own icon, collection, and app-like launcher."
+          description="Add Spotify, YouTube, SoundCloud, or any other music site—and give each its own icon and app-like launcher."
           primaryLabel="Add Your First Website"
           onPrimaryAction={() => openAddWizard()}
           secondaryLabel="Manage Collections"

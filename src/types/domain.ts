@@ -98,6 +98,8 @@ export interface AppSettings {
   showWelcomeBanner: boolean;
   onboardingCompleted: boolean;
   showInstallBanner: boolean;
+  /** Set once the starter music services have been put on screen, so removals stay removed. */
+  starterServicesSeeded: boolean;
 
   // Appearance
   theme: ThemeMode;
