@@ -42,11 +42,12 @@ import { displayDomain, launchHref } from '@/lib/url';
 const LOAD_TIMEOUT_MS = 9000;
 
 /**
- * A `load` that completes almost instantly did not fetch a real document — a
- * refused connection, an X-Frame-Options rejection and an empty response all
- * finish in a few milliseconds. We cannot read the framed document (it is opaque
- * either way), so this is a *hint*, never a verdict: it raises a dismissible
- * "blank page?" bar while leaving the site on screen.
+ * Blocked frames are undetectable, and this is measured rather than assumed: a
+ * successful load, an `X-Frame-Options` rejection and a refused connection all
+ * fire `load` within ~5-11 ms and all leave an opaque document. There is no
+ * signal to read, so we do not pretend to detect anything. The only hint we show
+ * is a one-time, dismissible bar on an app that has never worked before — after
+ * that, the permanent "open in browser" affordance is the honest answer.
  */
 const FAST_LOAD_MS = 500;
 
@@ -148,7 +149,12 @@ export function ViewerPage() {
       return;
     }
     setState('framed');
-    if (performance.now() - loadStartedAt.current < FAST_LOAD_MS) {
+    // Only ever hint once per app: a site that has loaded before needs no nagging,
+    // even if this particular load was fast.
+    if (
+      entry?.preferences.lastEmbedOutcome !== 'framed' &&
+      performance.now() - loadStartedAt.current < FAST_LOAD_MS
+    ) {
       setBlankHint(true);
       if (hintTimer.current) window.clearTimeout(hintTimer.current);
       // Collapse to the usual hint after a few seconds so it never nags.
@@ -226,6 +232,7 @@ export function ViewerPage() {
     ? 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation allow-downloads'
     : 'allow-scripts allow-forms allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-presentation allow-downloads allow-modals';
   const zoom = entry.preferences.zoom ?? 100;
+  const offline = typeof navigator !== 'undefined' && navigator.onLine === false;
 
   return (
     <div ref={containerRef} className="flex h-dvh flex-col bg-[var(--canvas)]">
@@ -343,7 +350,7 @@ export function ViewerPage() {
                 toast.success('Always opens in a browser tab from now on');
               }}
               onEdit={() => setEditOpen(true)}
-              offline={typeof navigator !== 'undefined' && navigator.onLine === false}
+              offline={offline}
             />
           ) : (
             <>
@@ -393,11 +400,17 @@ export function ViewerPage() {
           <div className="pointer-events-none absolute inset-x-0 bottom-3 flex justify-center px-3">
             <div className="pointer-events-auto glass-strong flex items-center gap-3 rounded-full px-3 py-1.5 text-[11.5px] text-ink-muted">
               <span>
-                {blankHint ? 'Blank page?' : 'Site not loading?'}
+                {offline
+                  ? 'You’re offline.'
+                  : blankHint
+                    ? 'Blank page?'
+                    : 'Site not loading?'}
                 <span className="hidden sm:inline">
-                  {blankHint
-                    ? ' Some sites refuse to be embedded.'
-                    : ' We can open it in a real tab instead.'}
+                  {offline
+                    ? ' Your library still works.'
+                    : blankHint
+                      ? ' Some sites refuse to be embedded.'
+                      : ' We can open it in a real tab instead.'}
                 </span>
               </span>
               <button

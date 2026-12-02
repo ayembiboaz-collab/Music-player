@@ -28,7 +28,7 @@ allows. `✅ Fully implemented` means it works in SiteDeck today;
 | Background audio of a framed site | ✗ | The wrapper cannot access the frame's audio element. The site's own Media Session may still appear in the OS — that is the browser's doing, not SiteDeck's. |
 | Lock Screen / Control Centre controls | ✗ | Native-only (see the iOS roadmap). |
 | Picture in Picture of a framed video | ◐ | Depends on the site and browser; the frame is granted `picture-in-picture` permission. |
-| Ad / tracker blocking of framed sites | ✗ | A web app cannot install a network filter for other origins. No toggle is shown. |
+| Ad / tracker blocking of framed sites | ✗ | A web app cannot install a network filter for other origins. **Measured**, not assumed — see "Why there is no ad blocking" below. No toggle is shown. |
 | Request interception / custom headers | ✗ | Impossible for cross-origin frames. |
 | Offline application shell | ✅ | Workbox precache, update prompt, safe reload. |
 | Offline browsing of third-party sites | ✗ | Their content is not ours to cache. Documented in Settings → Storage. |
@@ -44,6 +44,43 @@ allows. `✅ Fully implemented` means it works in SiteDeck today;
 | Badging | ✗ | Not applicable — no unread state. |
 | System-wide content blocking | ✗ | Native-only. |
 | Launch at login / background refresh | ✗ | Not available to web apps. |
+
+## Why there is no ad blocking (measured)
+
+This was tested against a local server that serves a video page with an ad slot,
+opened through SiteDeck's own viewer:
+
+| Observation | Result |
+|---|---|
+| Ad script request (`/ad.js`) seen by the server | **yes** — nothing intercepts requests |
+| Ad banner visible inside the viewer | **yes** |
+| Parent able to read the framed document (`iframe.contentDocument`) | **no** — `null` for every cross-origin frame |
+
+The last row is the structural reason: once a page is in a cross-origin frame, the
+embedding app has no DOM access, no request hook and no script injection. Even a
+`Content-Security-Policy` set by SiteDeck cannot filter a *child* frame's
+subresources, and the `sandbox` attribute can only remove capabilities, never add
+filtering.
+
+We also tested whether a blocked frame can be detected by timing, so the UI could
+explain it reliably:
+
+| Case | `load` time (5 runs, local) |
+|---|---|
+| Page loads normally | 11, 8, 7, 7, 8 ms |
+| `X-Frame-Options: DENY` (what YouTube sends) | 7, 8, 9, 11, 11 ms |
+| Connection refused | 7, 9, 7, 6, 5 ms |
+
+They are indistinguishable, and in all three cases the frame document is opaque.
+That is why the viewer offers a one-time, dismissible "blank page?" hint plus a
+permanent "Open in browser" action instead of claiming to detect a block.
+
+**What real ad blocking requires:** a native container that owns the web view and
+its network stack — `WKContentRuleList` (Safari content-blocker rules) on iOS,
+`webRequest`/declarativeNetRequest in an extension on desktop. That is exactly what
+the native competitor does, and it is planned (not implemented) in
+[`NATIVE-IOS-ROADMAP.md`](./NATIVE-IOS-ROADMAP.md). It also must not be used to
+bypass DRM, paywalls or YouTube Premium — only to filter requests.
 
 ## Platform notes that affect the feature set
 

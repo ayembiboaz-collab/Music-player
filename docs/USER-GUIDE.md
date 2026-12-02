@@ -97,6 +97,10 @@ app shell.
   explanation and a one-tap external open — never a blank screen.
 - SiteDeck cannot control a framed site's back/forward history, audio or lock-screen
   controls; only the website itself or a native app can.
-- There is no ad blocking and no multi-device sync.
+- There is no ad blocking: a web app cannot filter the requests of a site it only
+  shows. YouTube in particular refuses to be embedded at all, so it opens in its
+  own tab — with whatever ads that tab shows. No ad-blocking switch is offered
+  because it could not do anything.
+- There is no multi-device sync.
 - Offline mode covers the app shell — not the websites you open.
 - Clearing site data in the browser removes the library. Keep a backup.

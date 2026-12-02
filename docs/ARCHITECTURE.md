@@ -74,8 +74,9 @@ media control, and `frame-ancestors` may block it entirely. The viewer therefore
 3. reads the one signal that is readable — an accessible, empty `about:blank`
    document — and treats that as a refusal,
 4. because a rejection can also arrive as an instant `load` on an opaque frame
-   (unreadable by design), raises a dismissible "blank page?" bar whenever a load
-   completes in under 500 ms, instead of pretending to detect it,
+   (timing and DOM are provably identical to a real load — see
+   `FEATURE-COMPATIBILITY.md`), raises a dismissible "blank page?" bar *once* per
+   app on its first fast load, instead of pretending to detect a block,
 5. always exposes "open in browser", with or without the bar,
 6. records the outcome per app (`framed` / `blocked`) and uses it next launch,
 7. offers a real, documented privacy trade-off: "strict sandbox" drops
